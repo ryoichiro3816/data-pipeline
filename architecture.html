@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Retail economic pipeline | AWS 構成図</title>
+  <style>
+    :root { --ink:#173139; --muted:#587078; --line:#d8e3e4; --teal:#06746c; --teal-soft:#e7f4ef; --blue:#386ab1; --blue-soft:#edf3fc; --amber:#936012; --amber-soft:#fff5df; --red:#a74342; --red-soft:#fceeed; --paper:#f4f7f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif; line-height:1.7; }
+    main { max-width:1320px; margin:auto; padding:48px 32px 60px; }
+    a { color:var(--teal); text-underline-offset:3px; }
+    a:focus-visible, summary:focus-visible, .diagram:focus-visible { outline:3px solid var(--blue); outline-offset:5px; }
+    .eyebrow { margin:0 0 10px; color:var(--teal); font-size:12px; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(29px,4vw,46px); line-height:1.3; letter-spacing:-.035em; }
+    .intro { max-width:820px; color:var(--muted); margin:16px 0 24px; }
+    .status { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; font-size:13px; margin-bottom:30px; }
+    .badge { border:1px solid #d8c28e; color:#77561d; padding:4px 12px; border-radius:99px; background:var(--amber-soft); font-weight:650; }
+    .status span:last-child { color:var(--muted); }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:18px; margin:0 0 22px; overflow:hidden; box-shadow:0 8px 26px #17313904; }
+    .panel-head { padding:22px 26px 0; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; align-items:baseline; }
+    h2 { font-size:19px; line-height:1.4; margin:0; letter-spacing:-.02em; }
+    .panel-head p { margin:0; color:var(--muted); font-size:13px; }
+    .legend { display:flex; gap:17px; flex-wrap:wrap; padding:14px 26px 0; font-size:12px; color:var(--muted); }
+    .legend span { display:flex; align-items:center; gap:7px; }
+    .swatch { width:18px; height:3px; background:var(--teal); display:inline-block; }
+    .swatch.control { background:var(--blue); }
+    .swatch.failure { background:var(--red); }
+    .diagram { overflow-x:auto; padding:4px 14px 10px; }
+    svg { display:block; width:100%; min-width:1000px; height:auto; }
+    svg text { font-family:inherit; fill:var(--ink); }
+    .node { fill:#fff; stroke:var(--line); stroke-width:1.5; }
+    .node.teal { fill:var(--teal-soft); stroke:#9ccdc0; }
+    .node.blue { fill:var(--blue-soft); stroke:#afc8eb; }
+    .node.amber { fill:var(--amber-soft); stroke:#dfc899; }
+    .node.red { fill:var(--red-soft); stroke:#e4b9b6; }
+    .label { font-size:14px; font-weight:700; }
+    .small { font-size:12px; fill:var(--muted); }
+    .micro { font-size:11px; fill:var(--muted); }
+    .tag { font-size:10px; fill:var(--teal); font-weight:700; letter-spacing:.05em; }
+    .edge { fill:none; stroke:var(--teal); stroke-width:2; marker-end:url(#arrow-data); }
+    .control-edge { fill:none; stroke:var(--blue); stroke-width:1.7; stroke-dasharray:5 4; marker-end:url(#arrow-control); }
+    .failure-edge { fill:none; stroke:var(--red); stroke-width:1.7; marker-end:url(#arrow-failure); }
+    .caption { color:var(--muted); font-size:13px; padding:0 26px 20px; margin:0; }
+    .notify-flow { padding:24px 26px 18px; display:flex; align-items:stretch; gap:12px; }
+    .notify-card { flex:1; min-width:0; padding:17px 16px; border:1px solid var(--line); border-radius:11px; background:#fbfcfc; }
+    .notify-card:first-child { background:var(--red-soft); border-color:#e4b9b6; }
+    .notify-card strong { display:block; font-size:14px; }
+    .notify-card span { display:block; color:var(--muted); font-size:12px; margin-top:6px; }
+    .arrow { align-self:center; color:var(--red); font-size:22px; }
+    .notes { padding:0 26px 22px; display:grid; grid-template-columns:1fr 1fr; gap:12px 30px; }
+    .notes p { font-size:12px; color:var(--muted); margin:0; }
+    .bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .detail-panel { padding:22px 26px; }
+    .detail-panel h2 { margin-bottom:16px; }
+    .row { display:grid; grid-template-columns:125px 1fr; gap:14px; border-top:1px solid var(--line); padding:12px 0; font-size:13px; }
+    .row:last-child { padding-bottom:0; }
+    .row strong { font-size:12px; }
+    .row span { color:var(--muted); }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.9em; overflow-wrap:anywhere; }
+    details { border-top:1px solid var(--line); padding:12px 0; }
+    details:last-child { padding-bottom:0; }
+    summary { cursor:pointer; font-size:13px; font-weight:650; }
+    details p { font-size:12px; color:var(--muted); margin:10px 0 0; }
+    footer { font-size:12px; color:var(--muted); display:flex; gap:12px 24px; justify-content:space-between; flex-wrap:wrap; margin-top:12px; }
+    @media(max-width:760px) { main { padding:26px 16px 36px; } .panel-head { padding:20px 20px 0; } .legend { padding-left:20px; } .caption { padding:0 20px 20px; } .bottom-grid { grid-template-columns:1fr; gap:0; } .notify-flow { flex-direction:column; padding:20px; gap:6px; } .arrow { transform:rotate(90deg); line-height:1; padding:0 6px; } .notes { grid-template-columns:1fr; padding:0 20px 20px; } .detail-panel { padding:20px; } .row { grid-template-columns:95px 1fr; } }
+    @media print { body { background:#fff; } main { padding:12px; max-width:none; } .panel { break-inside:avoid; box-shadow:none; } svg { min-width:0; } .diagram { overflow:visible; } .bottom-grid { display:block; } details p { display:block; } footer { margin-top:0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Malaysia / Retail &amp; fuel / AWS ETL</p>
+    <h1>検査を通ったデータだけを、分析へ。</h1>
+    <p class="intro">小売・卸売統計と燃料価格を月次マートへ統合する構成図。取得した版を固定し、実行ごとの候補テーブルで検査してから、利用者向けビューを切り替えます。</p>
+    <div class="status"><span class="badge">初版の実装構成 · AWS 未デプロイ</span><span>ローカル検証と AWS 上の実行確認は別に扱います。</span></div>
+  </header>
+
+  <section class="panel" aria-labelledby="pipeline-heading">
+    <div class="panel-head"><h2 id="pipeline-heading">01 / 取得から公開まで</h2><p>Step Functions が処理順序と失敗時の終了を管理</p></div>
+    <div class="legend" aria-label="矢印の凡例"><span><i class="swatch"></i>データ・公開処理</span><span><i class="swatch control"></i>起動・実行制御</span><span><i class="swatch failure"></i>品質違反</span></div>
+    <div class="diagram" tabindex="0" role="region" aria-label="データ処理構成図。狭い画面では横スクロールできます。">
+      <svg viewBox="0 0 1200 565" role="img" aria-labelledby="svg-title svg-description">
+        <title id="svg-title">取得、raw 保存、dbt 変換、検査、公開ビュー更新の構成</title>
+        <desc id="svg-description">EventBridge Scheduler が Step Functions Standard を起動する。取得 Lambda は4ソースを契約検査し、不変の raw を S3 に保存する。dbt Lambda は固定した入力版を Athena と Glue Catalog で読み、候補 Iceberg テーブルを作る。検査成功時だけ公開ビューを更新する。違反は quarantine に保存する。DynamoDB の単一 writer ロックが並行公開を防ぐ。</desc>
+        <defs>
+          <marker id="arrow-data" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#06746c"/></marker>
+          <marker id="arrow-control" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#386ab1"/></marker>
+          <marker id="arrow-failure" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#a74342"/></marker>
+        </defs>
+
+        <rect x="202" y="36" width="182" height="66" rx="10" class="node blue"/>
+        <text x="220" y="62" class="label">EventBridge Scheduler</text><text x="220" y="83" class="small">定期実行の起点</text>
+        <path d="M384 69 H418" class="control-edge"/>
+        <rect x="420" y="36" width="555" height="66" rx="10" class="node blue"/>
+        <text x="442" y="62" class="label">Step Functions Standard</text><text x="442" y="83" class="small">取得 → 変換・検査・公開 → ロック解除 / 失敗時はエラー終了</text>
+        <path d="M450 102 V137 H297 V181" class="control-edge"/>
+        <path d="M693 102 V181" class="control-edge"/>
+
+        <rect x="14" y="184" width="173" height="139" rx="10" class="node"/>
+        <text x="30" y="207" class="tag">PUBLIC DATA</text><text x="30" y="231" class="label">4つのソース</text>
+        <text x="30" y="254" class="small">iowrt / iowrt_3d</text><text x="30" y="275" class="small">fuelprice / msic</text><text x="30" y="301" class="micro">マレーシアの公開統計</text>
+        <path d="M187 251 H210" class="edge"/>
+
+        <rect x="213" y="184" width="168" height="139" rx="10" class="node"/>
+        <text x="229" y="207" class="tag">INGEST</text><text x="229" y="231" class="label">取得 Lambda</text>
+        <text x="229" y="254" class="small">ダウンロード・契約検査</text><text x="229" y="275" class="small">列・型・キー・参照</text><text x="229" y="301" class="micro">正常データを Parquet 化</text>
+        <path d="M381 251 H404" class="edge"/>
+
+        <rect x="407" y="184" width="168" height="139" rx="10" class="node teal"/>
+        <text x="423" y="207" class="tag">IMMUTABLE INPUT</text><text x="423" y="231" class="label">S3 raw</text>
+        <text x="423" y="254" class="small">dataset / snapshot_id</text><text x="423" y="275" class="small">入力版を manifest に固定</text><text x="423" y="301" class="micro">履歴全体の二重集計を防ぐ</text>
+        <path d="M575 251 H598" class="edge"/>
+
+        <rect x="601" y="184" width="183" height="139" rx="10" class="node"/>
+        <text x="617" y="207" class="tag">TRANSFORM</text><text x="617" y="231" class="label">dbt Lambda</text>
+        <text x="617" y="254" class="small">dbt-core + dbt-athena</text><text x="617" y="275" class="small">月次集計・MSIC 結合</text><text x="617" y="301" class="micro">SQL を Athena で実行</text>
+        <path d="M784 251 H807" class="edge"/>
+
+        <rect x="810" y="184" width="168" height="139" rx="10" class="node teal"/>
+        <text x="826" y="207" class="tag">CANDIDATE</text><text x="826" y="231" class="label">Iceberg 候補</text>
+        <text x="826" y="254" class="small">実行ごとのテーブル</text><text x="826" y="275" class="small">分析者は直接参照しない</text><text x="826" y="301" class="micro">公開済みの候補は変更しない</text>
+        <path d="M978 251 H1001" class="edge"/>
+
+        <rect x="1004" y="184" width="181" height="139" rx="10" class="node amber"/>
+        <text x="1020" y="207" class="tag">QUALITY GATE</text><text x="1020" y="231" class="label">公開前の検査</text>
+        <text x="1020" y="254" class="small">dbt build / データテスト</text><text x="1020" y="275" class="small">一意性・完全性・整合性</text><text x="1020" y="301" class="micro">失敗なら公開を変更しない</text>
+
+        <path d="M297 323 V410" class="failure-edge"/>
+        <text x="309" y="368" class="micro">契約違反</text>
+        <rect x="213" y="414" width="168" height="83" rx="10" class="node red"/>
+        <text x="229" y="444" class="label">S3 quarantine</text><text x="229" y="469" class="small">不正データと理由を保存</text>
+
+        <rect x="407" y="414" width="168" height="83" rx="10" class="node blue"/>
+        <text x="423" y="444" class="label">DynamoDB</text><text x="423" y="469" class="small">単一 writer ロック・状態</text>
+        <path d="M491 414 V361 H692 V325" class="control-edge"/>
+
+        <rect x="601" y="414" width="183" height="83" rx="10" class="node blue"/>
+        <text x="617" y="444" class="label">Athena engine 3</text><text x="617" y="469" class="small">Glue Data Catalog</text>
+        <path d="M693 414 V325" class="control-edge"/>
+
+        <path d="M1094 323 V401" class="edge"/>
+        <text x="1106" y="368" class="tag">PASS のみ</text>
+        <rect x="810" y="405" width="375" height="101" rx="10" class="node teal"/>
+        <text x="828" y="431" class="tag">PUBLISH</text><text x="828" y="456" class="label">固定名の公開ビュー</text>
+        <text x="828" y="478" class="small">analytics.retail_fuel_monthly</text><text x="828" y="495" class="micro">CREATE OR REPLACE VIEW で参照先を更新</text>
+        <text x="18" y="546" class="micro">公開ビューは保存された SELECT 文。インターネットへの公開ではなく、利用者が問い合わせる固定名です。</text>
+      </svg>
+    </div>
+    <p class="caption">狭い画面では図を横にスクロールできます。通常時は同じビュー名を使い続け、品質違反が起きた場合は直前の公開結果を維持します。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="notification-heading">
+    <div class="panel-head"><h2 id="notification-heading">02 / 障害を Gmail へ通知</h2><p>状態変更イベントを処理し、本文を作って配信</p></div>
+    <div class="notify-flow" aria-label="障害通知の流れ">
+      <div class="notify-card"><strong>Step Functions 失敗</strong><span>FAILED / TIMED_OUT / ABORTED</span></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="notify-card"><strong>EventBridge ルール</strong><span>状態変更を選別。Scheduler とは別の役割</span></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="notify-card"><strong>通知用 Lambda</strong><span>実行 ID・エラー・ログのリンクを整形</span></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="notify-card"><strong>Amazon SES</strong><span>検証した送信元からメール送信</span></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="notify-card"><strong>Gmail の受信箱</strong><span>Gmail は受信先。送信は SES</span></div>
+    </div>
+    <div class="notes"><p>通知処理の失敗は再試行と DLQ で扱います。イベント配信の完全保証は前提にせず、ログと復旧情報も残します。</p><p>Scheduler の起動失敗は別に監視します。品質違反を Catch した場合も、ワークフローは失敗として終了させます。</p></div>
+  </section>
+
+  <div class="bottom-grid">
+    <section class="panel detail-panel" aria-labelledby="ownership-heading">
+      <h2 id="ownership-heading">定義と検証の管理</h2>
+      <div class="row"><strong>Terraform</strong><span>AWS リソース、Glue データベース、raw 外部テーブルと partition projection。</span></div>
+      <div class="row"><strong>dbt</strong><span>変換 SQL、候補 Iceberg テーブル、データテスト。公開ビューの切り替え SQL もコード管理。</span></div>
+      <div class="row"><strong>データ契約</strong><span>列・型・主キー・鮮度・集計方針と、期待値を持つ小さな fixture。</span></div>
+      <div class="row"><strong>CI</strong><span>コード変更を fixture で検証。実行時の外部データ検査は毎回行う。</span></div>
+    </section>
+    <section class="panel detail-panel" aria-labelledby="decisions-heading">
+      <h2 id="decisions-heading">初版の判断と確認事項</h2>
+      <details open><summary>月次の燃料価格はどう計算する？</summary><p><code>series_type = level</code> の RON95、RON97、半島部 diesel を発表月で単純平均します。分析開始は 2020年1月。実行日の当月を除外し、週次間隔が7日を超える月は公開しません。</p></details>
+      <details><summary>再実行しても重複しない仕組みは？</summary><p>入力版を manifest で固定し、実行ごとの候補を再構築します。単一 writer ロックで公開を直列化し、古い実行日の公開を拒否します。Iceberg の採用だけで冪等性を保証したとは扱いません。</p></details>
+      <details><summary>AWS 上で何を確認する？</summary><p>権限、Athena の実行時間、公開前後の障害復旧、SES 送信と Gmail 到達、イベント配信失敗時の動作を確認します。アカウント、リージョン、メールアドレスと予算はデプロイ時に設定します。</p></details>
+      <details><summary>通知は無料？</summary><p>完全無料とは断定しません。SES、Lambda、CloudWatch Logs、DLQ などの利用量と無料枠に基づいて見積もります。常時稼働のサーバーは使いません。</p></details>
+    </section>
+  </div>
+  <footer><span>Retail economic data pipeline · 2026-11-29 · 外部ライブラリ不要 / オフライン閲覧可</span><nav aria-label="関連文書"><a href="README.md">README</a> · <a href="develop-plan/2026-11-29-initial-implementation.md">実装計画</a></nav></footer>
+</main>
+</body>
+</html>

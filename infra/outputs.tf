@@ -1,0 +1,10 @@
+output "data_bucket" { value = aws_s3_bucket.data.id }
+output "state_table" { value = aws_dynamodb_table.state.name }
+output "ecr_repository_url" { value = aws_ecr_repository.runtime.repository_url }
+output "state_machine_arn" { value = aws_sfn_state_machine.pipeline.arn }
+output "raw_database" { value = aws_glue_catalog_database.raw.name }
+output "analytics_database" { value = aws_glue_catalog_database.analytics.name }
+output "athena_workgroup" { value = aws_athena_workgroup.pipeline.name }
+output "notification_failure_queue_url" { value = aws_sqs_queue.delivery_failure.url }
+output "scheduler_failure_queue_url" { value = aws_sqs_queue.scheduler_failure.url }
+output "release_function_name" { value = aws_lambda_function.runtime["release"].function_name }

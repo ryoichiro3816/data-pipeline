@@ -1,0 +1,9 @@
+.git
+.venv
+artifacts
+**/__pycache__
+dbt/target
+dbt/logs
+infra
+*.tfvars
+.env

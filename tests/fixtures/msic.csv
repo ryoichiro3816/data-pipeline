@@ -1,0 +1,4 @@
+digits,group,desc_en,canonical
+3,451,Sale of motor vehicles,True
+2,45,Motor trade,True
+3,999,Noncanonical example,False

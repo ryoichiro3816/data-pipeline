@@ -1,0 +1,14 @@
+version: 2
+sources:
+  - name: raw
+    schema: "{{ env_var('RAW_DATABASE', 'raw') }}"
+    description: Validated source snapshots. Every query must constrain snapshot_id.
+    tables:
+      - name: iowrt
+        description: Headline wholesale and retail trade statistics; series abs contains levels.
+      - name: iowrt_3d
+        description: Three-digit industry statistics; group_code remains a string.
+      - name: fuelprice
+        description: Announcement-date fuel prices, restricted to the selected level series.
+      - name: msic
+        description: Canonical three-digit MSIC lookup, filtered during ingestion.

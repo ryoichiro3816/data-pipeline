@@ -1,0 +1,4 @@
+series,date,sales,volume,volume_sa
+abs,2024-01-01,100,110,109
+abs,2024-02-01,120,115,114
+growth_yoy,2024-01-01,-5,-2,-3

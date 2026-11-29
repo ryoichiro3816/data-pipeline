@@ -1,0 +1,24 @@
+{
+  "iowrt": [
+    {"series":"abs","date":"2020-01-01","sales":100.0,"volume":110.0,"volume_sa":109.0,"snapshot_id":"fixture"},
+    {"series":"yoy","date":"2020-01-01","sales":-1.0,"volume":-2.0,"volume_sa":-3.0,"snapshot_id":"fixture"},
+    {"series":"abs","date":"2020-02-01","sales":999.0,"volume":999.0,"volume_sa":999.0,"snapshot_id":"fixture"},
+    {"series":"abs","date":"2020-01-01","sales":999.0,"volume":999.0,"volume_sa":999.0,"snapshot_id":"other"}
+  ],
+  "iowrt_3d": [
+    {"series":"abs","date":"2020-01-01","group_code":"451","sales":50.0,"volume":80.0,"snapshot_id":"fixture"}
+  ],
+  "msic": [
+    {"group_code":"451","desc_en":"Sale of motor vehicles","snapshot_id":"fixture"}
+  ],
+  "fuelprice": [
+    {"series_type":"level","date":"2019-12-26","ron95":1.0,"ron97":2.0,"diesel":1.0,"snapshot_id":"fixture"},
+    {"series_type":"level","date":"2020-01-02","ron95":2.0,"ron97":3.0,"diesel":1.0,"snapshot_id":"fixture"},
+    {"series_type":"level","date":"2020-01-09","ron95":4.0,"ron97":5.0,"diesel":2.0,"snapshot_id":"fixture"},
+    {"series_type":"level","date":"2020-01-16","ron95":6.0,"ron97":7.0,"diesel":3.0,"snapshot_id":"fixture"},
+    {"series_type":"level","date":"2020-01-23","ron95":8.0,"ron97":9.0,"diesel":4.0,"snapshot_id":"fixture"},
+    {"series_type":"level","date":"2020-01-30","ron95":10.0,"ron97":11.0,"diesel":5.0,"snapshot_id":"fixture"},
+    {"series_type":"level","date":"2020-02-06","ron95":100.0,"ron97":101.0,"diesel":100.0,"snapshot_id":"fixture"},
+    {"series_type":"change","date":"2020-01-02","ron95":-10.0,"ron97":-10.0,"diesel":-10.0,"snapshot_id":"fixture"}
+  ]
+}

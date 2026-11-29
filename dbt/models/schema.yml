@@ -1,0 +1,67 @@
+version: 2
+models:
+  - name: dim_retail_group
+    description: Canonical three-digit industries plus the ALL headline category.
+    columns:
+      - name: group_code
+        data_tests: [not_null, unique]
+      - name: group_name
+        data_tests: [not_null]
+  - name: dim_date
+    description: Observed retail months, restricted to completed calendar months.
+    columns:
+      - name: ymd_date
+        data_tests: [not_null, unique]
+  - name: fct_retail_trade_monthly
+    description: Absolute monthly sales and volume per industry, including the headline ALL row.
+    columns:
+      - name: ymd_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: ymd_date
+      - name: group_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_retail_group')
+                field: group_code
+      - name: sales
+        data_tests: [not_null]
+      - name: volume
+        data_tests: [not_null]
+  - name: fct_fuel_price_monthly
+    description: Arithmetic mean of level announcements by publication month, with no imputation.
+    columns:
+      - name: ymd_date
+        data_tests: [not_null, unique]
+      - name: ron95
+        data_tests: [not_null]
+      - name: ron97
+        data_tests: [not_null]
+      - name: diesel
+        data_tests: [not_null]
+  - name: mart_retail_fuel_monthly
+    description: Candidate monthly retail and fuel mart. Only publish after every test passes.
+    columns:
+      - name: ymd_date
+        data_tests: [not_null]
+      - name: group_code
+        data_tests: [not_null]
+      - name: group_name
+        data_tests: [not_null]
+      - name: sales
+        data_tests: [not_null]
+      - name: volume
+        data_tests: [not_null]
+      - name: ron95
+        data_tests: [not_null]
+      - name: ron97
+        data_tests: [not_null]
+      - name: diesel
+        data_tests: [not_null]
+      - name: fuel_observation_count
+        data_tests: [not_null]

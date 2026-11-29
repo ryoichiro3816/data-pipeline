@@ -1,0 +1,7 @@
+aws_region         = "ap-southeast-1"
+project_name       = "retail_pipeline"
+sender_email       = "sender@example.com"
+recipient_email    = "recipient@gmail.com"
+monthly_budget_usd = 10
+schedule_enabled   = false
+# image_uri = "123456789012.dkr.ecr.ap-southeast-1.amazonaws.com/retail-pipeline-runtime@sha256:..."

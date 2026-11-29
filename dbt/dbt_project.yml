@@ -1,0 +1,23 @@
+name: retail_pipeline
+version: '1.0.0'
+config-version: 2
+profile: retail_pipeline
+require-dbt-version: ['>=1.10.0', '<2.0.0']
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+clean-targets: [target, dbt_packages]
+vars:
+  analysis_start: '2020-01-01'
+  snapshots:
+    iowrt: fixture
+    iowrt_3d: fixture
+    fuelprice: fixture
+    msic: fixture
+models:
+  retail_pipeline:
+    +materialized: table
+    +table_type: iceberg
+    +format: parquet
+    +write_compression: snappy
+    +s3_data_naming: schema_table_unique

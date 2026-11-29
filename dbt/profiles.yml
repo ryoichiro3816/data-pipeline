@@ -1,0 +1,19 @@
+retail_pipeline:
+  target: athena
+  outputs:
+    athena:
+      type: athena
+      database: awsdatacatalog
+      schema: "{{ env_var('CANDIDATE_DATABASE', 'retail_candidate_parse') }}"
+      region_name: "{{ env_var('AWS_REGION', 'ap-southeast-1') }}"
+      work_group: "{{ env_var('ATHENA_WORKGROUP', 'primary') }}"
+      s3_staging_dir: "{{ env_var('ATHENA_OUTPUT_LOCATION', 's3://configure-before-running/athena-results/') }}"
+      s3_data_dir: "{{ env_var('ATHENA_DATA_LOCATION', 's3://configure-before-running/warehouse/') }}"
+      s3_data_naming: schema_table_unique
+      threads: 2
+      num_retries: 3
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', ':memory:') }}"
+      schema: "{{ env_var('CANDIDATE_DATABASE', 'candidate') }}"
+      threads: 1

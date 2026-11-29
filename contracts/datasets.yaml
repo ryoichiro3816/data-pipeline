@@ -1,0 +1,37 @@
+version: 1
+analysis:
+  start_date: '2020-01-01'
+  fuel_series: level
+  fuel_columns: [ron95, ron97, diesel]
+  monthly_average: announcement_date_arithmetic_mean
+  incomplete_month: exclude
+  max_gap_days: 7
+  missing_week: reject
+  maximum_row_change_fraction: 0.5
+  minimum_month: '2020-01-01'
+datasets:
+  iowrt:
+    url: https://storage.dosm.gov.my/iowrt/iowrt.csv
+    select: {series: abs}
+    columns: {series: string, date: date, sales: number, volume: number, volume_sa: nullable_number}
+    primary_key: [date, series]
+    max_age_days: 120
+  iowrt_3d:
+    url: https://storage.dosm.gov.my/iowrt/iowrt_3d.csv
+    select: {series: abs}
+    rename: {group: group_code}
+    columns: {series: string, date: date, group_code: code3, sales: number, volume: number}
+    primary_key: [date, series, group_code]
+    max_age_days: 120
+  fuelprice:
+    url: https://storage.data.gov.my/commodities/fuelprice.csv
+    select: {series_type: level}
+    columns: {series_type: string, date: date, ron95: number, ron97: number, diesel: number}
+    primary_key: [date, series_type]
+    max_age_days: 14
+  msic:
+    url: https://storage.dosm.gov.my/dictionaries/msic.csv
+    select: {digits: '3', canonical: 'True'}
+    rename: {group: group_code}
+    columns: {group_code: code3, desc_en: string}
+    primary_key: [group_code]
