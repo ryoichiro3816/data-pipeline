@@ -174,6 +174,7 @@
     <section class="panel detail-panel" aria-labelledby="decisions-heading">
       <h2 id="decisions-heading">初版の判断と確認事項</h2>
       <details open><summary>月次の燃料価格はどう計算する？</summary><p><code>series_type = level</code> の RON95、RON97、半島部 diesel を発表月で単純平均します。分析開始は 2020年1月。実行日の当月を除外し、週次間隔が7日を超える月は公開しません。</p></details>
+      <details><summary>DynamoDB は何に使う？</summary><p>分析データではなく実行状態を保存します。同時実行を防ぐロック、古い実行の公開を防ぐ実行日の記録、通知済みイベントの記録を持ちます。分析データ本体は S3 と Iceberg に保存します。ロックは時間だけで失効させず、Athena の処理停止を確認してから解除します。</p></details>
       <details><summary>再実行しても重複しない仕組みは？</summary><p>入力版を manifest で固定し、実行ごとの候補を再構築します。単一 writer ロックで公開を直列化し、古い実行日の公開を拒否します。Iceberg の採用だけで冪等性を保証したとは扱いません。</p></details>
       <details><summary>AWS 上で何を確認する？</summary><p>権限、Athena の実行時間、公開前後の障害復旧、SES 送信と Gmail 到達、イベント配信失敗時の動作を確認します。アカウント、リージョン、メールアドレスと予算はデプロイ時に設定します。</p></details>
       <details><summary>通知は無料？</summary><p>完全無料とは断定しません。SES、Lambda、CloudWatch Logs、DLQ などの利用量と無料枠に基づいて見積もります。常時稼働のサーバーは使いません。</p></details>

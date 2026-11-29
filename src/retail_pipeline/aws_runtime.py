@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from retail_pipeline.contracts import QualityError, load_contract, normalize, validate_references
@@ -18,7 +19,10 @@ from retail_pipeline.storage import digest, download, json_bytes, parquet_bytes
 
 
 def client(service: str) -> Any:
-    return cast(Any, boto3).client(service)
+    return cast(Any, boto3).client(
+        service,
+        config=Config(connect_timeout=3, read_timeout=10, retries={"total_max_attempts": 2}),
+    )
 
 
 def table() -> Any:
@@ -74,7 +78,9 @@ def ingest(event: dict[str, Any]) -> dict[str, Any]:
         if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
             raise
         owner(run_id)
-    previous = table().get_item(Key={"pk": "publication"}, ConsistentRead=True).get("Item", {})
+    previous = (
+        table().get_item(Key={"pk": "publication_floor"}, ConsistentRead=True).get("Item", {})
+    )
     if previous.get("run_date", "") > str(run_date):
         raise QualityError("cannot publish older run_date")
     key = f"manifests/{run_date}.json"
@@ -126,7 +132,7 @@ def query(sql: str, token: str) -> list[list[str | None]]:
         ClientRequestToken=digest((token + sql).encode()),
     )
     query_id = response["QueryExecutionId"]
-    for _ in range(120):
+    for _ in range(60):
         execution = athena.get_query_execution(QueryExecutionId=query_id)["QueryExecution"]
         status = execution["Status"]["State"]
         if status == "SUCCEEDED":
@@ -182,7 +188,7 @@ def transform(event: dict[str, Any]) -> dict[str, Any]:
         json.dumps(variables),
     ]
     try:
-        subprocess.run(command, env=environment, check=True, timeout=650)
+        subprocess.run(command, env=environment, check=True, timeout=500)
         owner(run_id)
         relation = f"{candidate}.mart_retail_fuel_monthly"
         count, latest = stats(relation, run_id)
@@ -205,6 +211,19 @@ def transform(event: dict[str, Any]) -> dict[str, Any]:
             ),
         )
         owner(run_id)
+        floor = (
+            table().get_item(Key={"pk": "publication_floor"}, ConsistentRead=True).get("Item", {})
+        )
+        if floor.get("run_date", "") > run_date:
+            raise QualityError("newer publication intent already exists")
+        table().put_item(
+            Item={
+                "pk": "publication_floor",
+                "run_date": run_date,
+                "run_id": run_id,
+                "candidate": candidate,
+            }
+        )
         query(
             f"CREATE OR REPLACE VIEW {analytics}.retail_fuel_monthly AS SELECT * FROM {relation}",
             run_id,
